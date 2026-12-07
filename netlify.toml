@@ -1,0 +1,26 @@
+[[headers]]
+  for = "/*"
+  [headers.values]
+    # Impedisce al browser di indovinare il content-type
+    X-Content-Type-Options = "nosniff"
+
+    # Impedisce l'embedding in iframe esterni (clickjacking)
+    X-Frame-Options = "DENY"
+
+    # Blocca reflection XSS nei browser legacy
+    X-XSS-Protection = "1; mode=block"
+
+    # Nessun referrer verso siti esterni
+    Referrer-Policy = "strict-origin-when-cross-origin"
+
+    # Limita le origini da cui il browser può caricare risorse
+    Content-Security-Policy = "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://unpkg.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://*.tile.openstreetmap.org https://*.mapbox.com https://*.maplibre.org blob:; connect-src 'self' wss://mapi.5t.torino.it https://www.gtt.to.it; worker-src blob:;"
+
+    # Limita le funzionalità del browser accessibili dalla pagina
+    Permissions-Policy = "geolocation=(self), camera=(), microphone=(), payment=()"
+
+# SPA: tutte le route non-file vengono servite da index.html
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200

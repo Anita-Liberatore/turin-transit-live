@@ -70,7 +70,7 @@ export function useMqttVehicles() {
           const flatLat = parseFloat(lat)
           const flatLng = parseFloat(lng)
 
-          if (!flatLat || !flatLng || !isInTorino(flatLat, flatLng)) return
+          if (!Number.isFinite(flatLat) || !Number.isFinite(flatLng) || !isInTorino(flatLat, flatLng)) return
 
           const id = tripId || topic
           const previous = vehicles.value[id] || {}

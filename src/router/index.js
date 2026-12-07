@@ -23,7 +23,9 @@ const routes = [
 
 if (window.location.hash.startsWith('#/')) {
   const cleanPath = window.location.hash.slice(1)
-  window.history.replaceState(null, '', cleanPath)
+  if (/^\/[a-zA-Z0-9\-._~!$&'()*+,;=:@/%?#]*$/.test(cleanPath)) {
+    window.history.replaceState(null, '', cleanPath)
+  }
 }
 
 const router = createRouter({

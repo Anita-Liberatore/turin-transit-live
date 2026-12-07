@@ -281,7 +281,7 @@ function makeBusIcon(vehicle) {
           <polygon points="12,0 24,10 0,10" fill="${color}"/>
         </svg>
         <div class="bus-icon__body" style="background:${color}">
-          <span class="bus-icon__num" style="transform:rotate(${counterRot}deg)">${vehicle.line}</span>
+          <span class="bus-icon__num" style="transform:rotate(${counterRot}deg)">${escapeHtml(vehicle.line)}</span>
         </div>
       </div>`,
     iconSize: [40, 48],
