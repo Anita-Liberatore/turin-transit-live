@@ -8,7 +8,8 @@ const COLOR_MAP = [
 ]
 
 export function lineColor(line) {
-  const n = parseInt(line) || 0
+  const n = parseInt(line, 10)
+  if (!Number.isFinite(n)) return '#c0392b'
   for (const [max, color] of COLOR_MAP) {
     if (n <= max) return color
   }

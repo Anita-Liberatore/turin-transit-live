@@ -2,10 +2,7 @@
   <main class="stops-view">
     <div class="stops-view__inner">
 
-      <header class="stops-view__header">
-        <AppIcon name="bus" size="md" class="stops-view__title-icon" />
-        <h1 class="stops-view__title">Fermate</h1>
-      </header>
+      <ViewHeader icon="bus" title="Fermate" />
 
       <SearchBar
         v-model="inputStop"
@@ -77,6 +74,7 @@
 <script setup>
 import { computed, ref, watch, onUnmounted } from 'vue'
 import { useRoute } from 'vue-router'
+import ViewHeader from '@/components/ui/ViewHeader.vue'
 import AppIcon from '@/components/ui/AppIcon.vue'
 import SearchBar from '@/components/ui/SearchBar.vue'
 import StopCard from '@/components/transit/StopCard.vue'
@@ -203,31 +201,8 @@ watch(
   gap: var(--space-5);
 }
 
-/* ── Header pill ── */
-.stops-view__header {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  background: linear-gradient(105deg, var(--gtt-imperial) 0%, var(--gtt-french) 60%, var(--gtt-azure) 100%);
-  border-radius: var(--radius-full);
-  padding: var(--space-4) var(--space-5);
-  width: 100%;
-}
-
-.stops-view__title-icon {
-  color: #ffffff;
-  flex-shrink: 0;
-}
-
 .stops-view__search {
   width: 100%;
-}
-
-.stops-view__title {
-  font-size: var(--font-size-lg);
-  font-weight: var(--font-weight-extrabold);
-  letter-spacing: -0.01em;
-  color: #ffffff;
 }
 
 
@@ -270,19 +245,11 @@ watch(
   .stops-view__inner {
     gap: var(--space-3);
   }
-
-  .stops-view__header {
-    border-radius: var(--radius-xl);
-  }
 }
 
 @media (min-width: 600px) {
   .stops-view {
     padding: var(--space-8) var(--space-6);
-  }
-
-  .stops-view__title {
-    font-size: var(--font-size-3xl);
   }
 }
 
