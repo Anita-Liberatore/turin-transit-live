@@ -13,12 +13,14 @@ export function useStopDepartures(stopId) {
     if (!stopId.value) return
     loading.value = true
     error.value = null
+    const currentId = stopId.value
     try {
-      lines.value = await fetchStopLines(stopId.value)
+      const result = await fetchStopLines(currentId)
+      if (currentId === stopId.value) lines.value = result
     } catch (e) {
-      error.value = e.message
+      if (currentId === stopId.value) error.value = e.message
     } finally {
-      loading.value = false
+      if (currentId === stopId.value) loading.value = false
     }
   }
 
@@ -27,7 +29,7 @@ export function useStopDepartures(stopId) {
     lines.value = []
     load()
     timer = setInterval(() => {
-      if (!error.value) load()
+      if (!loading.value) load()
     }, REFRESH_INTERVAL_MS)
   }
 

@@ -85,7 +85,7 @@
   gap: var(--space-1);
 }
 
-.skel--stop-badge { width: 68px; height: 50px; border-radius: var(--radius-lg); flex-shrink: 0; }
+.skel--stop-badge { width: 68px; height: 72px; border-radius: var(--radius-lg); flex-shrink: 0; }
 .skel--name    { width: min(190px, 58vw); height: 24px; }
 .skel--address { width: min(220px, 62vw); height: 14px; }
 .skel--btn     { width: 32px; height: 32px; border-radius: var(--radius-md); }

@@ -146,7 +146,7 @@ const lineReady = computed(() =>
 
 const filteredVehicles = computed(() => lineReady.value ? rawFilteredVehicles.value : [])
 
-const selectedVehicle = computed(() => selectedVehicleSnapshot.value)
+const selectedVehicle = computed(() => vehicles.value[selectedVehicleId.value] ?? selectedVehicleSnapshot.value ?? null)
 
 function onSearch() {
   const line = lineFilter.value.trim()
@@ -329,12 +329,9 @@ function renderMarkers() {
     if (markers[v.id]) {
       markers[v.id].setLatLng([v.lat, v.lng])
       markers[v.id].setIcon(icon)
-      markers[v.id].off('click')
-      markers[v.id].on('click', () => selectVehicle(v.id))
       markers[v.id].setPopupContent(makeVehiclePopup(v))
     } else {
-      const m = L.marker([v.lat, v.lng], { icon })
-        .addTo(map)
+      const m = L.marker([v.lat, v.lng], { icon }).addTo(map)
       m.on('click', () => selectVehicle(v.id))
       m.bindPopup(makeVehiclePopup(v))
       markers[v.id] = m
@@ -386,7 +383,7 @@ function fitAll() {
   }
 }
 
-watch(updateTick, renderMarkers)
+watch(updateTick, renderMarkers, { flush: 'post' })
 watch(activeFilter, () => {
   fittedOnce = false
   selectedVehicleId.value = ''
@@ -688,14 +685,6 @@ onUnmounted(() => {
 .vm-locate-pop-enter-active { animation: vm-locate-pop-in 0.18s ease; }
 .vm-locate-pop-leave-active { animation: vm-locate-pop-in 0.12s ease reverse; }
 
-.vehicle-map__search-grid {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  flex-wrap: wrap;
-  flex: 1;
-}
-
 .vehicle-map__detail-panel {
   position: absolute;
   right: var(--space-3);
@@ -755,12 +744,6 @@ onUnmounted(() => {
 }
 
 @media (max-width: 599px) {
-  .vehicle-map__header {
-    padding: var(--space-4);
-    gap: var(--space-3);
-    border-radius: var(--radius-xl);
-  }
-
   .vehicle-map__wrap {
     min-height: 0;
     border-radius: var(--radius-lg);

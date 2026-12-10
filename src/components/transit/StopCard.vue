@@ -51,7 +51,7 @@
       </div>
 
       <div v-else class="stop-card__lines">
-        <div v-for="line in lines" :key="line.line" class="stop-line">
+        <div v-for="line in lines" :key="`${line.line}-${line.direction}`" class="stop-line">
           <div class="stop-line__head">
             <span class="stop-line__badge" :style="{ background: lineColor(line.line), '--badge-glow': lineColor(line.line) + '99' }">
               {{ line.line }}

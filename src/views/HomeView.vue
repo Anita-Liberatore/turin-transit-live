@@ -483,6 +483,17 @@ a.feature-card:hover .feature-card__arrow {
   }
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .hero,
+  .hero::before,
+  .hero::after,
+  .hero__glow,
+  .hero__glow::after,
+  .hero__dot {
+    animation: none;
+  }
+}
+
 /* ── Desktop ── */
 @media (min-width: 1024px) {
   .features {

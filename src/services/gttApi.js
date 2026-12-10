@@ -71,6 +71,7 @@ export async function fetchLineRouteVariants(line) {
     if (!title) continue
 
     const absolute = new URL(href, 'https://www.gtt.to.it')
+    if (!absolute.protocol.startsWith('https')) continue
     const percorso = absolute.searchParams.get('percorso')
     const verso = absolute.searchParams.get('verso')
     if (!percorso || !verso) continue
@@ -100,7 +101,9 @@ export async function fetchRouteShapes(line, percorso, verso) {
     const coordRe = /new\s+L\.LatLng\s*\(\s*([\d\.\-]+)\s*,\s*([\d\.\-]+)\s*\)/gi
     let coord
     while ((coord = coordRe.exec(match[1])) !== null) {
-      coords.push([parseFloat(coord[1]), parseFloat(coord[2])])
+      const lat = parseFloat(coord[1])
+      const lng = parseFloat(coord[2])
+      if (Number.isFinite(lat) && Number.isFinite(lng)) coords.push([lat, lng])
     }
 
     if (coords.length > 1) {

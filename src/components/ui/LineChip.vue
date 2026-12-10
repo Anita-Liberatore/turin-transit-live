@@ -3,7 +3,6 @@
     class="line-chip"
     :class="{ 'line-chip--active': active }"
     :style="{ '--lc': color }"
-    @click="$emit('click')"
   >
     <span class="line-chip__number">{{ line }}</span>
     <em v-if="count != null" class="line-chip__count">{{ count }}</em>
@@ -19,8 +18,6 @@ const props = defineProps({
   count:  { type: Number,  default: null },
   active: { type: Boolean, default: false }
 })
-
-defineEmits(['click'])
 
 const color = computed(() => lineColor(props.line))
 </script>

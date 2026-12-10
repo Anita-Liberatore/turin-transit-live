@@ -18,7 +18,7 @@ export function useLineRoutes() {
 
     try {
       const variants = await fetchLineRouteVariants(line)
-      const routesWithShapes = await Promise.all(
+      const results = await Promise.allSettled(
         variants.map(async variant => ({
           ...variant,
           shapes: await fetchRouteShapes(variant.line, variant.percorso, variant.verso),
@@ -26,7 +26,14 @@ export function useLineRoutes() {
       )
 
       if (currentRequest !== requestId) return
-      routes.value = routesWithShapes.filter(route => route.shapes?.length)
+      routes.value = results
+        .filter(r => r.status === 'fulfilled')
+        .map(r => r.value)
+        .filter(route => route.shapes?.length)
+
+      if (!routes.value.length && results.some(r => r.status === 'rejected')) {
+        error.value = 'Impossibile caricare il percorso della linea'
+      }
     } catch (e) {
       if (currentRequest !== requestId) return
       error.value = e.message || 'Impossibile caricare il percorso della linea'

@@ -5,6 +5,7 @@ export function useStopInfo(stopId) {
   const info    = ref(null)
   const loading = ref(false)
   const error   = ref(null)
+  let requestId = 0
 
   async function load(id) {
     if (!id) {
@@ -13,16 +14,20 @@ export function useStopInfo(stopId) {
       return
     }
 
+    const currentRequest = ++requestId
     loading.value = true
     error.value = null
 
     try {
-      info.value = await fetchStopInfo(id)
+      const result = await fetchStopInfo(id)
+      if (currentRequest !== requestId) return
+      info.value = result
     } catch (e) {
+      if (currentRequest !== requestId) return
       info.value = null
       error.value = e.message
     } finally {
-      loading.value = false
+      if (currentRequest === requestId) loading.value = false
     }
   }
 

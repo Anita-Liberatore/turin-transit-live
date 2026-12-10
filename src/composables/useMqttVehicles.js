@@ -1,8 +1,10 @@
 import { ref, onUnmounted } from 'vue'
 import mqtt from 'mqtt'
 
-const BROKER       = 'wss://mapi.5t.torino.it/scre'
-const BATCH_MS     = 250
+const BROKER        = 'wss://mapi.5t.torino.it/scre'
+const BATCH_MS      = 250
+const STALE_MS      = 5 * 60 * 1000
+const SWEEP_MS      = 60 * 1000
 const TORINO_BOUNDS = { latMin: 44, latMax: 46, lngMin: 7, lngMax: 8.5 }
 const LINE_PATTERN  = /^\d+[A-Z]?$/
 
@@ -26,12 +28,21 @@ export function useMqttVehicles() {
   let client = null
   let batch  = {}
   let batchTimer = null
+  let sweepTimer = null
 
   function flushBatch() {
     batchTimer = null
     if (Object.keys(batch).length === 0) return
     Object.assign(vehicles.value, batch)
     batch = {}
+    updateTick.value++
+  }
+
+  function sweepStale() {
+    const cutoff = Date.now() - STALE_MS
+    const staleIds = Object.keys(vehicles.value).filter(id => vehicles.value[id].lastSeen < cutoff)
+    if (staleIds.length === 0) return
+    staleIds.forEach(id => delete vehicles.value[id])
     updateTick.value++
   }
 
@@ -59,6 +70,7 @@ export function useMqttVehicles() {
         connected.value  = true
         connecting.value = false
         client.subscribe('#')
+        sweepTimer = setInterval(sweepStale, SWEEP_MS)
       })
 
       client.on('message', (topic, payload) => {
@@ -93,6 +105,7 @@ export function useMqttVehicles() {
             direction: direction || '',
             nextStop:  nextStop ? String(nextStop).replace('gtt:', '') : '',
             trail,
+            lastSeen:  Date.now(),
           }
 
           scheduleBatch()
@@ -110,6 +123,7 @@ export function useMqttVehicles() {
 
   function disconnect() {
     if (batchTimer) { clearTimeout(batchTimer); batchTimer = null }
+    if (sweepTimer) { clearInterval(sweepTimer); sweepTimer = null }
     if (client) { try { client.end(true) } catch { /* ignore */ } client = null }
     connected.value  = false
     connecting.value = false
