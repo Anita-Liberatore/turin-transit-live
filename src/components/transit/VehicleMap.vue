@@ -149,7 +149,7 @@ const filteredVehicles = computed(() => lineReady.value ? rawFilteredVehicles.va
 const selectedVehicle = computed(() => vehicles.value[selectedVehicleId.value] ?? selectedVehicleSnapshot.value ?? null)
 
 function onSearch() {
-  const line = lineFilter.value.trim()
+  const line = lineFilter.value.trim().toUpperCase()
   if (!line) return
   if (!connected.value && !connecting.value) connect()
   lineFilter.value   = ''

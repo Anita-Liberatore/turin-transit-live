@@ -6,7 +6,7 @@ const BATCH_MS      = 250
 const STALE_MS      = 5 * 60 * 1000
 const SWEEP_MS      = 60 * 1000
 const TORINO_BOUNDS = { latMin: 44, latMax: 46, lngMin: 7, lngMax: 8.5 }
-const LINE_PATTERN  = /^\d+[A-Z]?$/
+const LINE_PATTERN  = /^\d+[A-Z]*$/
 
 function parseTopic(topic) {
   const parts = topic.split('/')
