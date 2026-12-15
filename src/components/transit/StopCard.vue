@@ -14,10 +14,10 @@
             <AppIcon name="location" size="xs" />
             {{ stopAddress }}
           </span>
+          <span v-if="timeAgo" class="stop-card__time-ago">{{ timeAgo }}</span>
         </div>
       </div>
       <div class="stop-card__actions">
-        <span v-if="timeAgo" class="stop-card__time-ago">{{ timeAgo }}</span>
         <button
           class="stop-card__btn"
           :class="{ 'stop-card__btn--starred': starred }"
