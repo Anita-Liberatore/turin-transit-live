@@ -1,4 +1,4 @@
-import { ref, onUnmounted } from 'vue'
+import { ref } from 'vue'
 import mqtt from 'mqtt'
 
 const BROKER        = 'wss://mapi.5t.torino.it/scre'
@@ -7,6 +7,17 @@ const STALE_MS      = 5 * 60 * 1000
 const SWEEP_MS      = 60 * 1000
 const TORINO_BOUNDS = { latMin: 44, latMax: 46, lngMin: 7, lngMax: 8.5 }
 const LINE_PATTERN  = /^\d+[A-Z]*$/
+
+// Singleton state — condiviso tra tutti i chiamanti
+const vehicles   = ref({})
+const updateTick = ref(0)
+const connected  = ref(false)
+const connecting = ref(false)
+const error      = ref(null)
+let client     = null
+let batch      = {}
+let batchTimer = null
+let sweepTimer = null
 
 function parseTopic(topic) {
   const parts = topic.split('/')
@@ -20,16 +31,6 @@ function isInTorino(lat, lng) {
 }
 
 export function useMqttVehicles() {
-  const vehicles    = ref({})
-  const updateTick  = ref(0)   // counter incrementato al flush — watch su questo invece di deep:true
-  const connected   = ref(false)
-  const connecting  = ref(false)
-  const error       = ref(null)
-  let client = null
-  let batch  = {}
-  let batchTimer = null
-  let sweepTimer = null
-
   function flushBatch() {
     batchTimer = null
     if (Object.keys(batch).length === 0) return
@@ -130,7 +131,6 @@ export function useMqttVehicles() {
     batch = {}
   }
 
-  onUnmounted(disconnect)
-
+  // onUnmounted non registrato qui: VehicleMap lo gestisce esplicitamente
   return { vehicles, updateTick, connected, connecting, error, connect, disconnect }
 }

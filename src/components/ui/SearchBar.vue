@@ -12,6 +12,15 @@
       @keyup.enter="$emit('search')"
     />
     <button
+      v-if="modelValue?.trim()"
+      class="search-bar__clear"
+      type="button"
+      aria-label="Cancella ricerca"
+      @click="$emit('update:modelValue', '')"
+    >
+      <AppIcon name="close" size="xs" />
+    </button>
+    <button
       class="search-bar__btn"
       :disabled="!modelValue?.trim() || disabled"
       :aria-label="buttonLabel"
@@ -115,6 +124,22 @@ defineEmits(['update:modelValue', 'search'])
 }
 .search-bar--blue .search-bar__btn:hover:not(:disabled) {
   background: var(--gtt-french);
+}
+
+.search-bar__clear {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  padding: 0 var(--space-2);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  color: var(--color-text-muted);
+  transition: color var(--transition-fast);
+}
+
+.search-bar__clear:hover {
+  color: var(--color-text-primary);
 }
 
 .search-bar__btn:disabled {

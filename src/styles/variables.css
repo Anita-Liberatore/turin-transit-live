@@ -136,3 +136,38 @@
   --color-overlay-border2: rgba(0, 80, 157, 0.12);
   --color-overlay-strong:  rgba(0, 80, 157, 0.15);
 }
+
+/* ═══════════════════════════
+   Dark theme overrides
+   ═══════════════════════════ */
+[data-theme="dark"] {
+  --color-bg:           #0f172a;
+  --color-bg-card:      #1e293b;
+  --color-bg-card-hover:#263348;
+  --color-bg-elevated:  #263348;
+  --color-bg-input:     #1e293b;
+  --color-bg-overlay:   rgba(15, 23, 42, 0.92);
+
+  --color-text-primary:   #f1f5f9;
+  --color-text-secondary: #cbd5e1;
+  --color-text-muted:     #94a3b8;
+
+  --color-border:        rgba(148, 163, 184, 0.14);
+  --color-border-active: rgba(148, 163, 184, 0.38);
+
+  --color-primary-alpha:  rgba(59, 130, 246, 0.18);
+  --color-secondary:       #1e293b;
+  --color-secondary-dark:  #263348;
+  --color-secondary-light: #334155;
+
+  --shadow-sm:      0 1px 3px rgba(0, 0, 0, 0.5);
+  --shadow-md:      0 4px 16px rgba(0, 0, 0, 0.55);
+  --shadow-lg:      0 8px 32px rgba(0, 0, 0, 0.6);
+  --shadow-primary: 0 4px 20px rgba(0, 80, 157, 0.35);
+
+  --color-overlay-subtle:  rgba(255, 255, 255, 0.03);
+  --color-overlay-light:   rgba(255, 255, 255, 0.06);
+  --color-overlay-border:  rgba(255, 255, 255, 0.08);
+  --color-overlay-border2: rgba(255, 255, 255, 0.1);
+  --color-overlay-strong:  rgba(255, 255, 255, 0.14);
+}

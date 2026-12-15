@@ -307,7 +307,7 @@ function renderMarkers() {
 
   Object.keys(markers).forEach(id => {
     if (!currentIds.has(id)) {
-      markers[id].remove()
+      markers[id]?.remove()
       delete markers[id]
       if (selectedVehicleId.value === id) {
         selectedVehicleId.value = ''
@@ -449,6 +449,7 @@ onMounted(async () => {
   })
 
   L.control.zoom({ position: 'bottomright' }).addTo(map)
+
   map.createPane('routePane')
   map.getPane('routePane').style.zIndex = 350
 
@@ -468,7 +469,6 @@ onMounted(async () => {
 onUnmounted(() => {
   if (vehicleWaitTimer) clearTimeout(vehicleWaitTimer)
   disconnect()
-  Object.values(markers).forEach(m => m.remove())
   Object.values(paths).forEach(p => p.remove())
   clearRouteShapes()
   locationMarker?.remove()
@@ -499,19 +499,6 @@ onUnmounted(() => {
   display: block;
   flex-shrink: 0;
 }
-.route-path {
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.route-path--halo {
-  filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.18));
-}
-.route-path--main {
-  filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.62));
-}
-.route-path--shine {
-  mix-blend-mode: screen;
-}
 .bus-icon__body {
   width: 38px;
   height: 38px;
@@ -534,7 +521,19 @@ onUnmounted(() => {
   line-height: 1;
   white-space: nowrap;
 }
-
+.route-path {
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.route-path--halo {
+  filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.18));
+}
+.route-path--main {
+  filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.62));
+}
+.route-path--shine {
+  mix-blend-mode: screen;
+}
 /* Marker posizione utente */
 .location-dot {
   position: relative;

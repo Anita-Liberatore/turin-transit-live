@@ -156,12 +156,20 @@ function normalizeStopLine(raw) {
   const realtimeTimes = raw.PassaggiRT ?? []
   const hasRealtime   = realtimeTimes.length > 0
 
+  // Prova a interpretare i tempi RT come minuti (intero)
+  const minuteValues = hasRealtime
+    ? realtimeTimes.map(t => { const n = parseInt(t); return isNaN(n) ? null : n })
+    : []
+  const hasMinutes = minuteValues.length > 0 && minuteValues.every(n => n !== null)
+
   return {
-    line:          raw.Linea,
-    direction:     formatDirection(raw.Direzione),
-    times:         hasRealtime ? realtimeTimes : parseScheduled(raw.PassaggiPR ?? []),
-    isScheduled:   !hasRealtime,
-    hasAlert:      !!raw.Avviso,
+    line:         raw.Linea,
+    direction:    formatDirection(raw.Direzione),
+    times:        hasRealtime ? realtimeTimes : parseScheduled(raw.PassaggiPR ?? []),
+    fetchedAt:    hasMinutes ? Date.now() : null,
+    minuteValues: hasMinutes ? minuteValues : null,
+    isScheduled:  !hasRealtime,
+    hasAlert:     !!raw.Avviso,
   }
 }
 

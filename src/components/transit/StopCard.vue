@@ -17,6 +17,23 @@
         </div>
       </div>
       <div class="stop-card__actions">
+        <span v-if="timeAgo" class="stop-card__time-ago">{{ timeAgo }}</span>
+        <button
+          class="stop-card__btn"
+          :class="{ 'stop-card__btn--starred': starred }"
+          :aria-label="starred ? 'Rimuovi dai preferiti' : 'Aggiungi ai preferiti'"
+          @click="onToggleFavorite"
+        >
+          <AppIcon :name="starred ? 'star' : 'star_outline'" size="sm" />
+        </button>
+        <button
+          class="stop-card__btn"
+          :aria-label="copied ? 'Link copiato!' : 'Condividi fermata'"
+          :title="copied ? 'Link copiato!' : 'Condividi'"
+          @click="shareStop"
+        >
+          <AppIcon name="share" size="sm" />
+        </button>
         <button class="stop-card__btn" :disabled="loading" aria-label="Aggiorna" @click="$emit('refresh')">
           <AppIcon name="refresh" size="sm" />
         </button>
@@ -51,6 +68,10 @@
       </div>
 
       <div v-else class="stop-card__lines">
+        <div v-if="allScheduled" class="stop-card__scheduled-banner">
+          <AppIcon name="clock" size="sm" />
+          Orari programmati — nessun dato in tempo reale disponibile
+        </div>
         <div v-for="line in lines" :key="`${line.line}-${line.direction}`" class="stop-line">
           <div class="stop-line__head">
             <span class="stop-line__badge" :style="{ background: lineColor(line.line), '--badge-glow': lineColor(line.line) + '99' }">
@@ -64,12 +85,12 @@
             <span v-if="line.isScheduled" class="stop-line__scheduled-label">Programmato</span>
             <span v-else class="stop-line__live-dot"></span>
             <span
-              v-for="time in line.times"
+              v-for="(time, idx) in line.times"
               :key="time"
               class="time-chip"
               :class="line.isScheduled ? 'time-chip--scheduled' : 'time-chip--live'"
             >
-              {{ time }}
+              {{ liveTime(line, time, idx) }}
             </span>
           </div>
 
@@ -90,12 +111,14 @@
 </template>
 
 <script setup>
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import AppIcon from '@/components/ui/AppIcon.vue'
 import LoadingSpinner from '@/components/ui/LoadingSpinner.vue'
 import { lineColor } from '@/utils/lineColors'
 import { formatDirection } from '@/utils/formatText'
+import { useFavorites } from '@/composables/useFavorites'
 
-defineProps({
+const props = defineProps({
   stopId:      { type: String,  required: true },
   stopName:    { type: String,  default: null },
   stopAddress: { type: String,  default: null },
@@ -105,6 +128,63 @@ defineProps({
 })
 
 defineEmits(['refresh', 'close'])
+
+const allScheduled = computed(() => props.lines.length > 0 && props.lines.every(l => l.isScheduled))
+
+// Favoriti
+const { isFavorite, toggleFavorite } = useFavorites()
+const starred = computed(() => isFavorite(props.stopId))
+function onToggleFavorite() {
+  toggleFavorite({ id: props.stopId, name: props.stopName, address: props.stopAddress })
+}
+
+// Tick ogni secondo — usato sia per timeAgo che per il countdown
+const now = ref(Date.now())
+const lastUpdated = ref(null)
+const timeAgo = ref('')
+let clockTimer = null
+
+watch(() => props.loading, (loading) => {
+  if (!loading && props.lines.length > 0) lastUpdated.value = Date.now()
+})
+
+function formatTimeAgo() {
+  if (!lastUpdated.value) return ''
+  const sec = Math.round((now.value - lastUpdated.value) / 1000)
+  if (sec < 60) return `agg. ${sec}s fa`
+  return `agg. ${Math.floor(sec / 60)}m fa`
+}
+
+function liveTime(line, rawTime, idx) {
+  if (!line.fetchedAt || !line.minuteValues) return rawTime
+  const minutes = line.minuteValues[idx]
+  if (minutes == null) return rawTime
+  const remaining = minutes * 60 - Math.floor((now.value - line.fetchedAt) / 1000)
+  if (remaining <= 0) return 'In arrivo'
+  if (remaining < 60) return `${remaining}s`
+  const m = Math.floor(remaining / 60)
+  const s = remaining % 60
+  return s > 0 ? `${m}m ${s}s` : `${m} min`
+}
+
+onMounted(() => {
+  clockTimer = setInterval(() => {
+    now.value = Date.now()
+    timeAgo.value = formatTimeAgo()
+  }, 1000)
+})
+onUnmounted(() => clearInterval(clockTimer))
+
+// Condividi
+const copied = ref(false)
+async function shareStop() {
+  const url = `${window.location.origin}/fermate?stop=${props.stopId}`
+  try {
+    await navigator.clipboard.writeText(url)
+    copied.value = true
+    setTimeout(() => { copied.value = false }, 2000)
+  } catch { /* clipboard non disponibile */ }
+}
 </script>
 
 <style scoped>
@@ -228,6 +308,19 @@ defineEmits(['refresh', 'close'])
   color: var(--color-danger) !important;
 }
 
+.stop-card__btn--starred {
+  color: var(--gtt-yellow);
+}
+
+.stop-card__time-ago {
+  font-size: 10px;
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-muted);
+  white-space: nowrap;
+  letter-spacing: 0.02em;
+  align-self: center;
+}
+
 .stop-card__body {
   padding: var(--space-2);
   min-height: 60px;
@@ -237,6 +330,19 @@ defineEmits(['refresh', 'close'])
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
+}
+
+.stop-card__scheduled-banner {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-elevated);
+  border: 1px solid var(--color-border);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
 }
 
 .stop-card__state {

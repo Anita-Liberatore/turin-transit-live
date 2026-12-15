@@ -4,6 +4,73 @@
     <!-- Hero -->
     <section class="hero">
       <div class="hero__glow"></div>
+
+
+
+      <!-- Skyline Torino -->
+      <div class="hero__skyline" aria-hidden="true">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 420" preserveAspectRatio="xMaxYMax meet">
+          <!-- Alpi sfondo -->
+          <path d="M 0,275 L 60,185 L 130,230 L 210,145 L 300,195 L 380,120 L 460,170 L 540,130 L 620,180 L 700,110 L 800,155 L 800,420 L 0,420 Z"
+                fill="white" fill-opacity="0.03"/>
+
+          <!-- Edifici sinistra -->
+          <rect x="0"   y="330" width="28" height="90"  fill="white" fill-opacity="0.06"/>
+          <rect x="35"  y="308" width="36" height="112" fill="white" fill-opacity="0.07"/>
+          <rect x="78"  y="320" width="24" height="100" fill="white" fill-opacity="0.06"/>
+          <rect x="109" y="292" width="38" height="128" fill="white" fill-opacity="0.07"/>
+          <rect x="155" y="312" width="28" height="108" fill="white" fill-opacity="0.06"/>
+          <rect x="190" y="285" width="32" height="135" fill="white" fill-opacity="0.07"/>
+          <rect x="230" y="315" width="24" height="105" fill="white" fill-opacity="0.06"/>
+          <rect x="262" y="296" width="36" height="124" fill="white" fill-opacity="0.07"/>
+          <rect x="306" y="308" width="26" height="112" fill="white" fill-opacity="0.06"/>
+          <rect x="340" y="286" width="30" height="134" fill="white" fill-opacity="0.065"/>
+
+          <!-- ═══ MOLE ANTONELLIANA ═══ -->
+          <!-- Base (corpo principale, largo) -->
+          <rect x="405" y="348" width="170" height="72" fill="white" fill-opacity="0.13"/>
+          <!-- Finestre ad arco nella base -->
+          <path d="M 428,348 L 428,322 Q 440,310 452,322 L 452,348 Z" fill="white" fill-opacity="0.07"/>
+          <path d="M 462,348 L 462,322 Q 474,310 486,322 L 486,348 Z" fill="white" fill-opacity="0.07"/>
+          <path d="M 494,348 L 494,322 Q 506,310 518,322 L 518,348 Z" fill="white" fill-opacity="0.07"/>
+          <path d="M 528,348 L 528,322 Q 540,310 552,322 L 552,348 Z" fill="white" fill-opacity="0.07"/>
+          <!-- Cornicione base -->
+          <rect x="400" y="342" width="180" height="7" fill="white" fill-opacity="0.19"/>
+          <!-- Blocco loggiati (unico blocco compatto, non a gradini) -->
+          <rect x="422" y="258" width="136" height="84" fill="white" fill-opacity="0.11"/>
+          <!-- Righe orizzontali decorative sui loggiati -->
+          <line x1="422" y1="300" x2="558" y2="300" stroke="white" stroke-opacity="0.13" stroke-width="1.5"/>
+          <line x1="422" y1="275" x2="558" y2="275" stroke="white" stroke-opacity="0.13" stroke-width="1.5"/>
+          <!-- Cornicione loggiati -->
+          <rect x="416" y="252" width="148" height="7" fill="white" fill-opacity="0.19"/>
+          <!-- Colonnato (anello leggermente più largo prima della cupola) -->
+          <rect x="436" y="222" width="108" height="30" fill="white" fill-opacity="0.11"/>
+          <rect x="430" y="216" width="120" height="7" fill="white" fill-opacity="0.19"/>
+          <!-- CUPOLA emisferica -->
+          <path d="M 436,216 Q 436,152 490,142 Q 544,152 544,216 Z" fill="white" fill-opacity="0.14"/>
+          <!-- Tamburo cilindrico -->
+          <rect x="473" y="116" width="34" height="27" fill="white" fill-opacity="0.14"/>
+          <rect x="468" y="111" width="44" height="6" fill="white" fill-opacity="0.19"/>
+          <!-- Piccola cupola sopra il tamburo -->
+          <path d="M 473,116 Q 473,94 490,89 Q 507,94 507,116 Z" fill="white" fill-opacity="0.13"/>
+          <!-- Basetta guglia -->
+          <rect x="483" y="76" width="14" height="14" fill="white" fill-opacity="0.15"/>
+          <rect x="480" y="71" width="20" height="6" fill="white" fill-opacity="0.19"/>
+          <!-- GUGLIA (ago sottilissimo) -->
+          <polygon points="490,10 485,76 495,76" fill="white" fill-opacity="0.18"/>
+          <!-- Stella in cima -->
+          <circle cx="490" cy="7" r="3" fill="white" fill-opacity="0.45"/>
+          <circle cx="490" cy="7" r="6" stroke="white" stroke-opacity="0.20" stroke-width="1" fill="none"/>
+
+          <!-- Edifici destra -->
+          <rect x="580" y="328" width="26" height="92"  fill="white" fill-opacity="0.06"/>
+          <rect x="613" y="300" width="34" height="120" fill="white" fill-opacity="0.07"/>
+          <rect x="654" y="318" width="24" height="102" fill="white" fill-opacity="0.06"/>
+          <rect x="685" y="288" width="36" height="132" fill="white" fill-opacity="0.07"/>
+          <rect x="728" y="310" width="72" height="110" fill="white" fill-opacity="0.06"/>
+        </svg>
+      </div>
+
       <div class="hero__content">
         <div class="hero__eyebrow">
           <span class="hero__dot"></span>
@@ -30,6 +97,33 @@
             </BaseButton>
           </RouterLink>
         </div>
+      </div>
+    </section>
+
+    <!-- Fermate preferite -->
+    <section v-if="favorites.length" class="favorites">
+      <div class="favorites__inner">
+        <h2 class="favorites__title">
+          <AppIcon name="star" size="sm" />
+          Le tue fermate
+        </h2>
+        <div class="favorites__list">
+          <RouterLink
+            v-for="stop in favorites.slice(0, 3)"
+            :key="stop.id"
+            :to="{ path: '/fermate', query: { stop: stop.id } }"
+            class="favorites__item"
+          >
+            <div class="favorites__item-info">
+              <strong class="favorites__item-name">{{ stop.name || `Fermata #${stop.id}` }}</strong>
+              <span v-if="stop.address" class="favorites__item-address">{{ stop.address }}</span>
+            </div>
+            <span class="favorites__item-id">#{{ stop.id }}</span>
+          </RouterLink>
+        </div>
+        <RouterLink v-if="favorites.length > 3" to="/fermate" class="favorites__see-all">
+          Vedi tutte ({{ favorites.length }})
+        </RouterLink>
       </div>
     </section>
 
@@ -95,9 +189,11 @@ import { useRouter } from 'vue-router'
 import SearchBar from '@/components/ui/SearchBar.vue'
 import AppIcon from '@/components/ui/AppIcon.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
+import { useFavorites } from '@/composables/useFavorites'
 
 const router = useRouter()
 const quickStop = ref('')
+const { favorites } = useFavorites()
 
 function goToStop() {
   const id = quickStop.value.trim()
@@ -159,6 +255,25 @@ function goToStop() {
   filter: blur(36px);
   pointer-events: none;
   animation: blob-white 11s ease-in-out infinite reverse;
+}
+
+/* Skyline Torino */
+.hero__skyline {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 55%;
+  height: 100%;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.hero__skyline svg {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  width: 100%;
+  height: 100%;
 }
 
 /* Dot grid + sweep luminoso */
@@ -294,6 +409,110 @@ function goToStop() {
 .hero__actions :deep(.btn--secondary:hover) {
   background: rgba(255, 255, 255, 0.22);
   border-color: rgba(255, 255, 255, 0.6);
+}
+
+/* ── Fermate preferite ── */
+.favorites {
+  padding: var(--space-5) var(--space-4) 0;
+  max-width: var(--container-max);
+  margin: 0 auto;
+  width: 100%;
+}
+
+.favorites__inner {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.favorites__title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-bold);
+  color: var(--gtt-yellow);
+}
+
+.favorites__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.favorites__item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-bg-card);
+  border: 1px solid var(--color-border);
+  border-left: 3px solid var(--gtt-yellow);
+  border-radius: var(--radius-xl);
+  text-decoration: none;
+  color: inherit;
+  transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.favorites__item:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+}
+
+.favorites__item-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.favorites__item-name {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.favorites__item-address {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.favorites__item-id {
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-bold);
+  font-family: var(--font-family-mono);
+  color: var(--color-text-muted);
+  flex-shrink: 0;
+}
+
+.favorites__see-all {
+  display: block;
+  margin-top: 8px;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-secondary);
+  text-align: right;
+  text-decoration: none;
+}
+.favorites__see-all:hover { text-decoration: underline; }
+
+@media (min-width: 600px) {
+  .favorites {
+    padding: var(--space-6) var(--space-8) 0;
+  }
+
+  .favorites__list {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-3);
+  }
 }
 
 /* ── Feature cards ── */

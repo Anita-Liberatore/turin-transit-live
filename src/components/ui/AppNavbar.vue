@@ -23,8 +23,20 @@
 
       <div class="navbar__live">
         <span class="navbar__live-dot"></span>
-        <span class="navbar__live-text">In tempo reale</span>
+        <span class="navbar__live-text">
+          <template v-if="vehicleCount > 0">{{ vehicleCount }} mezzi live</template>
+          <template v-else>In tempo reale</template>
+        </span>
       </div>
+
+      <button
+        class="navbar__theme-toggle"
+        type="button"
+        :aria-label="theme === 'dark' ? 'Passa a tema chiaro' : 'Passa a tema scuro'"
+        @click="toggleTheme"
+      >
+        <AppIcon :name="theme === 'dark' ? 'sun' : 'moon'" size="sm" />
+      </button>
 
       <button
         class="navbar__menu-toggle"
@@ -74,12 +86,17 @@
 </template>
 
 <script setup>
-import { onMounted, onUnmounted, ref, watch } from 'vue'
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import AppIcon from '@/components/ui/AppIcon.vue'
+import { useMqttVehicles } from '@/composables/useMqttVehicles'
+import { useTheme } from '@/composables/useTheme'
 
 const route = useRoute()
 const menuOpen = ref(false)
+const { vehicles } = useMqttVehicles()
+const vehicleCount = computed(() => Object.keys(vehicles.value).length)
+const { theme, toggleTheme } = useTheme()
 
 const navLinks = [
   { to: '/',        icon: 'home',  label: 'Home' },
@@ -117,6 +134,15 @@ onUnmounted(() => {
   -webkit-backdrop-filter: blur(16px);
   border-bottom: 1px solid var(--color-border);
   isolation: isolate;
+}
+:global([data-theme="dark"]) .navbar {
+  background: rgba(15, 23, 42, 0.94);
+}
+:global([data-theme="dark"]) .navbar__mobile-panel {
+  background: rgba(30, 41, 59, 0.98);
+}
+:global([data-theme="dark"]) .bottom-nav {
+  background: rgba(15, 23, 42, 0.97);
 }
 
 .navbar--menu-open {
@@ -238,6 +264,25 @@ onUnmounted(() => {
   font-size: var(--font-size-xs);
   color: var(--color-text-muted);
   font-weight: var(--font-weight-medium);
+}
+
+.navbar__theme-toggle {
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--color-text-muted);
+  cursor: pointer;
+  transition: color var(--transition-fast), border-color var(--transition-fast), background var(--transition-fast);
+}
+.navbar__theme-toggle:hover {
+  color: var(--color-text-primary);
+  background: var(--color-bg-card);
 }
 
 .navbar__menu-toggle {

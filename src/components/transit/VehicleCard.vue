@@ -16,6 +16,11 @@
       >×</button>
     </div>
 
+    <div v-if="vehicle.speed > 0" class="vehicle-card__speed">
+      <span class="vehicle-card__label">Velocità</span>
+      <strong>{{ Math.round(vehicle.speed) }} km/h</strong>
+    </div>
+
     <div class="vehicle-card__next-stop">
       <span class="vehicle-card__label">Prossima fermata</span>
       <strong>{{ vehicle.nextStop || 'Non disponibile' }}</strong>
@@ -111,6 +116,22 @@ defineEmits(['close', 'go-to-stop'])
   background: var(--color-danger-light);
   color: var(--color-danger);
   transform: translateY(-1px);
+}
+
+.vehicle-card__speed {
+  display: grid;
+  gap: var(--space-1);
+  margin-top: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-elevated);
+}
+
+.vehicle-card__speed strong {
+  color: var(--color-text-primary);
+  font-size: var(--font-size-md);
+  font-family: var(--font-family-mono);
 }
 
 .vehicle-card__next-stop {

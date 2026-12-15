@@ -14,6 +14,38 @@
         @search="searchOnDemand"
       />
 
+      <div v-if="favorites.length" class="stops-view__history">
+        <span class="stops-view__history-label">Preferiti</span>
+        <div class="stops-view__history-list">
+          <button
+            v-for="stop in favorites"
+            :key="stop.id"
+            type="button"
+            class="stops-view__history-chip stops-view__history-chip--fav"
+            @click="selectSuggestion({ id: stop.id, stopName: stop.name })"
+          >
+            <AppIcon name="star" size="xs" />
+            {{ stop.name || `Fermata #${stop.id}` }}
+          </button>
+        </div>
+      </div>
+
+      <div v-if="showHistory" class="stops-view__history">
+        <span class="stops-view__history-label">Recenti</span>
+        <div class="stops-view__history-list">
+          <button
+            v-for="stop in stopHistory"
+            :key="stop.id"
+            type="button"
+            class="stops-view__history-chip"
+            @click="selectSuggestion({ id: stop.id, stopName: stop.name })"
+          >
+            <AppIcon name="clock" size="xs" />
+            {{ stop.name || `Fermata #${stop.id}` }}
+          </button>
+        </div>
+      </div>
+
       <div class="stops-view__suggestions" v-if="showSuggestions">
         <div class="stops-view__suggestions-header">
           <span>Risultati suggeriti</span>
@@ -82,6 +114,8 @@ import StopCardSkeleton from '@/components/transit/StopCardSkeleton.vue'
 import { useStopDepartures } from '@/composables/useStopDepartures'
 import { useStopInfo }       from '@/composables/useStopInfo'
 import { useStopSearch }      from '@/composables/useStopSearch'
+import { useStopHistory }     from '@/composables/useStopHistory'
+import { useFavorites }       from '@/composables/useFavorites'
 
 const route = useRoute()
 
@@ -94,6 +128,8 @@ const SEARCH_DEBOUNCE_MS = 300
 const { lines, loading, error, refresh } = useStopDepartures(activeStopId)
 const { info: stopInfo, loading: stopInfoLoading, error: stopInfoError } = useStopInfo(activeStopId)
 const { results: searchResults, loading: searchLoading, error: searchError, search: searchByName, clear: clearSearchResults } = useStopSearch()
+const { history: stopHistory, addToHistory } = useStopHistory()
+const { favorites } = useFavorites()
 
 const inputStopTrimmed = computed(() => inputStop.value.trim())
 const stopName = computed(() => selectedResult.value?.stopName || stopInfo.value?.name)
@@ -133,6 +169,7 @@ const showSuggestions = computed(() => {
     searchLoading.value || searchError.value || searchResults.value.length > 0 || showNoResults.value
   )
 })
+const showHistory = computed(() => !inputStopTrimmed.value && !activeStopId.value && stopHistory.value.length > 0)
 
 function setActiveStopId(id) {
   activeStopId.value = id
@@ -158,6 +195,18 @@ function selectSuggestion(result) {
   setActiveStopId(result.id)
   inputStop.value = ''
 }
+
+watch(activeStopId, val => {
+  if (val && window.innerWidth < 768) {
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+})
+
+watch(stopInfo, info => {
+  if (info && activeStopId.value) {
+    addToHistory({ id: activeStopId.value, name: info.name || stopName.value, address: info.address || null })
+  }
+})
 
 watch(inputStop, query => {
   clearTimeout(searchTimer)
@@ -251,6 +300,57 @@ watch(
   .stops-view {
     padding: var(--space-8) var(--space-6);
   }
+}
+
+.stops-view__history {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.stops-view__history-label {
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.stops-view__history-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.stops-view__history-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-full);
+  background: var(--color-bg-card);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  cursor: pointer;
+  transition: border-color var(--transition-fast), color var(--transition-fast);
+}
+
+.stops-view__history-chip:hover {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+
+.stops-view__history-chip--fav {
+  border-color: color-mix(in srgb, var(--color-accent) 50%, transparent);
+  color: var(--color-accent-dark);
+  background: color-mix(in srgb, var(--color-accent) 10%, transparent);
+}
+.stops-view__history-chip--fav:hover {
+  border-color: var(--color-accent);
+  color: var(--color-accent-dark);
+  background: color-mix(in srgb, var(--color-accent) 18%, transparent);
 }
 
 .stops-view__suggestions {
