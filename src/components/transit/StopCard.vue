@@ -14,7 +14,6 @@
             <AppIcon name="location" size="xs" />
             {{ stopAddress }}
           </span>
-          <span v-if="timeAgo" class="stop-card__time-ago">{{ timeAgo }}</span>
         </div>
       </div>
       <div class="stop-card__actions">
@@ -138,22 +137,8 @@ function onToggleFavorite() {
   toggleFavorite({ id: props.stopId, name: props.stopName, address: props.stopAddress })
 }
 
-// Tick ogni secondo — usato sia per timeAgo che per il countdown
 const now = ref(Date.now())
-const lastUpdated = ref(null)
-const timeAgo = ref('')
 let clockTimer = null
-
-watch(() => props.loading, (loading) => {
-  if (!loading && props.lines.length > 0) lastUpdated.value = Date.now()
-})
-
-function formatTimeAgo() {
-  if (!lastUpdated.value) return ''
-  const sec = Math.round((now.value - lastUpdated.value) / 1000)
-  if (sec < 60) return `agg. ${sec}s fa`
-  return `agg. ${Math.floor(sec / 60)}m fa`
-}
 
 function liveTime(line, rawTime, idx) {
   if (!line.fetchedAt || !line.minuteValues) return rawTime
@@ -161,6 +146,7 @@ function liveTime(line, rawTime, idx) {
   if (minutes == null) return rawTime
   const remaining = minutes * 60 - Math.floor((now.value - line.fetchedAt) / 1000)
   if (remaining <= 0) return 'In arrivo'
+  if (remaining > 300) return rawTime
   if (remaining < 60) return `${remaining}s`
   const m = Math.floor(remaining / 60)
   const s = remaining % 60
@@ -170,7 +156,6 @@ function liveTime(line, rawTime, idx) {
 onMounted(() => {
   clockTimer = setInterval(() => {
     now.value = Date.now()
-    timeAgo.value = formatTimeAgo()
   }, 1000)
 })
 onUnmounted(() => clearInterval(clockTimer))
