@@ -48,6 +48,9 @@
   --color-bg-elevated:  #e8f0f8;
   --color-bg-input:     #ffffff;
   --color-bg-overlay:   rgba(244, 247, 251, 0.9);
+  --color-nav-bg:       rgba(255, 255, 255, 0.94);
+  --color-nav-panel-bg: rgba(255, 255, 255, 0.98);
+  --color-tabbar-bg:    rgba(255, 255, 255, 0.97);
 
   /* Text — near-black per leggibilità, non blu */
   --color-text-primary:   #0d1117;
@@ -147,6 +150,9 @@
   --color-bg-elevated:  #263348;
   --color-bg-input:     #1e293b;
   --color-bg-overlay:   rgba(15, 23, 42, 0.92);
+  --color-nav-bg:       rgba(15, 23, 42, 0.94);
+  --color-nav-panel-bg: rgba(30, 41, 59, 0.98);
+  --color-tabbar-bg:    rgba(15, 23, 42, 0.97);
 
   --color-text-primary:   #f1f5f9;
   --color-text-secondary: #cbd5e1;

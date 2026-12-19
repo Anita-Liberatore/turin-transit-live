@@ -1,26 +1,16 @@
-import { ref } from 'vue'
+import { usePersistentRef } from './usePersistentRef'
 
-const KEY = 'gtt_favorites'
 const MAX = 10
 
-function load() {
-  try { return JSON.parse(localStorage.getItem(KEY) || '[]') } catch { return [] }
-}
-
-const favorites = ref(load())
+const favorites = usePersistentRef('gtt_favorites', [])
 
 export function useFavorites() {
-  function isFavorite(stopId) {
-    return favorites.value.some(f => f.id === stopId)
-  }
+  const isFavorite = stopId => favorites.value.some(f => f.id === stopId)
 
   function toggleFavorite(stop) {
-    if (isFavorite(stop.id)) {
-      favorites.value = favorites.value.filter(f => f.id !== stop.id)
-    } else {
-      favorites.value = [{ id: stop.id, name: stop.name, address: stop.address }, ...favorites.value].slice(0, MAX)
-    }
-    localStorage.setItem(KEY, JSON.stringify(favorites.value))
+    favorites.value = isFavorite(stop.id)
+      ? favorites.value.filter(f => f.id !== stop.id)
+      : [{ id: stop.id, name: stop.name, address: stop.address }, ...favorites.value].slice(0, MAX)
   }
 
   return { favorites, isFavorite, toggleFavorite }

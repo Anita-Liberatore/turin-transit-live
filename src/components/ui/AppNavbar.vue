@@ -1,5 +1,5 @@
 <template>
-  <nav class="navbar" :class="{ 'navbar--menu-open': menuOpen }">
+  <nav class="navbar" :class="{ 'navbar--menu-open': menuOpen }" aria-label="Menu">
     <div class="navbar__inner">
 
       <RouterLink to="/" class="navbar__brand">
@@ -43,7 +43,7 @@
         type="button"
         :aria-expanded="menuOpen"
         aria-controls="mobile-navigation"
-        aria-label="Apri menu"
+        :aria-label="menuOpen ? 'Chiudi menu' : 'Apri menu'"
         @click="menuOpen = !menuOpen"
       >
         <span></span>
@@ -129,20 +129,11 @@ onUnmounted(() => {
   top: 0;
   z-index: var(--z-sticky);
   height: var(--nav-height);
-  background: rgba(255, 255, 255, 0.94);
+  background: var(--color-nav-bg);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
   border-bottom: 1px solid var(--color-border);
   isolation: isolate;
-}
-:global([data-theme="dark"]) .navbar {
-  background: rgba(15, 23, 42, 0.94);
-}
-:global([data-theme="dark"]) .navbar__mobile-panel {
-  background: rgba(30, 41, 59, 0.98);
-}
-:global([data-theme="dark"]) .bottom-nav {
-  background: rgba(15, 23, 42, 0.97);
 }
 
 .navbar--menu-open {
@@ -339,7 +330,7 @@ onUnmounted(() => {
   padding: var(--space-3);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-xl);
-  background: rgba(255, 255, 255, 0.98);
+  background: var(--color-nav-panel-bg);
   box-shadow: var(--shadow-lg);
 }
 
@@ -426,7 +417,7 @@ onUnmounted(() => {
     z-index: var(--z-sticky);
     height: calc(60px + env(safe-area-inset-bottom));
     padding-bottom: env(safe-area-inset-bottom);
-    background: rgba(255, 255, 255, 0.97);
+    background: var(--color-tabbar-bg);
     backdrop-filter: blur(20px);
     -webkit-backdrop-filter: blur(20px);
     border-top: 1px solid var(--color-border);

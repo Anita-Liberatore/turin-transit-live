@@ -1,7 +1,11 @@
 import { formatDirection } from '@/utils/formatText'
 
+const GTT_ORIGIN = 'https://www.gtt.to.it'
 const BASE_URL   = '/gtt-proxy/cms/index.php'
 const ARRIVI_URL = '/gtt-proxy/cms/percorari/arrivi'
+const URBANO_URL = '/gtt-proxy/cms/percorari/urbano'
+
+const urbanoUrl = params => `${URBANO_URL}?${new URLSearchParams({ bacino: 'U', Regol: 'GE', ...params })}`
 
 export async function fetchStopInfo(stopId) {
   const res = await fetch(`${ARRIVI_URL}?palina=${encodeURIComponent(stopId)}&view=palina`)
@@ -28,27 +32,12 @@ export async function searchStopsByName(query) {
     throw new Error(`Ricerca fermata non disponibile (${res.status})`)
   }
 
-  const payload = await res.json()
-  const items = normalizeSearchPayload(payload)
-  return items
+  return normalizeSearchPayload(await res.json())
 }
 
 function normalizeSearchPayload(payload) {
-  let items = []
-
-  if (Array.isArray(payload)) {
-    items = payload
-  } else if (Array.isArray(payload.data)) {
-    items = payload.data
-  } else if (Array.isArray(payload.items)) {
-    items = payload.items
-  } else if (Array.isArray(payload.results)) {
-    items = payload.results
-  }
-
-  return items
-    .map(normalizeStopSuggestion)
-    .filter(Boolean)
+  const items = [payload, payload.data, payload.items, payload.results].find(Array.isArray) ?? []
+  return items.map(normalizeStopSuggestion).filter(Boolean)
 }
 
 async function fetchPageText(url) {
@@ -59,8 +48,7 @@ async function fetchPageText(url) {
 
 export async function fetchLineRouteVariants(line) {
   if (!line) return []
-  const url = `/gtt-proxy/cms/percorari/urbano?view=percorsi&bacino=U&linea=${encodeURIComponent(line)}&Regol=GE`
-  const html = await fetchPageText(url)
+  const html = await fetchPageText(urbanoUrl({ view: 'percorsi', linea: line }))
   const variants = []
   const linkRe = /<a[^>]+href="([^"]*view=percorso[^"]*)"[^>]*>([\s\S]*?)<\/a>/gi
 
@@ -70,7 +58,7 @@ export async function fetchLineRouteVariants(line) {
     const title = match[2].replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim()
     if (!title) continue
 
-    const absolute = new URL(href, 'https://www.gtt.to.it')
+    const absolute = new URL(href, GTT_ORIGIN)
     if (!absolute.protocol.startsWith('https')) continue
     const percorso = absolute.searchParams.get('percorso')
     const verso = absolute.searchParams.get('verso')
@@ -90,8 +78,7 @@ export async function fetchLineRouteVariants(line) {
 
 export async function fetchRouteShapes(line, percorso, verso) {
   if (!line || !percorso || !verso) return []
-  const url = `/gtt-proxy/cms/percorari/urbano?view=percorso&bacino=U&linea=${encodeURIComponent(line)}&percorso=${encodeURIComponent(percorso)}&verso=${encodeURIComponent(verso)}&Regol=GE`
-  const html = await fetchPageText(url)
+  const html = await fetchPageText(urbanoUrl({ view: 'percorso', linea: line, percorso, verso }))
   const shapes = []
   const polylineRe = /new\s+L\.Polyline\s*\(\s*\[([\s\S]*?)\]\s*,\s*\{[\s\S]*?\}\s*\)/gi
   let match
@@ -157,10 +144,11 @@ function normalizeStopLine(raw) {
   const hasRealtime   = realtimeTimes.length > 0
 
   // Prova a interpretare i tempi RT come minuti (intero)
-  const minuteValues = hasRealtime
-    ? realtimeTimes.map(t => { const n = parseInt(t); return isNaN(n) ? null : n })
-    : []
-  const hasMinutes = minuteValues.length > 0 && minuteValues.every(n => n !== null)
+  const minuteValues = realtimeTimes.map(t => {
+    const n = parseInt(t, 10)
+    return Number.isNaN(n) ? null : n
+  })
+  const hasMinutes = hasRealtime && minuteValues.every(n => n !== null)
 
   return {
     line:         raw.Linea,

@@ -76,7 +76,7 @@
             <span class="stop-line__badge" :style="{ background: lineColor(line.line), '--badge-glow': lineColor(line.line) + '99' }">
               {{ line.line }}
             </span>
-            <span class="stop-line__direction">{{ formatDirection(line.direction) }}</span>
+            <span class="stop-line__direction">{{ line.direction }}</span>
             <span v-if="line.hasAlert" class="stop-line__alert" title="Avviso attivo">!</span>
           </div>
 
@@ -85,7 +85,7 @@
             <span v-else class="stop-line__live-dot"></span>
             <span
               v-for="(time, idx) in line.times"
-              :key="time"
+              :key="`${idx}-${time}`"
               class="time-chip"
               :class="line.isScheduled ? 'time-chip--scheduled' : 'time-chip--live'"
             >
@@ -114,8 +114,9 @@ import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import AppIcon from '@/components/ui/AppIcon.vue'
 import LoadingSpinner from '@/components/ui/LoadingSpinner.vue'
 import { lineColor } from '@/utils/lineColors'
-import { formatDirection } from '@/utils/formatText'
 import { useFavorites } from '@/composables/useFavorites'
+
+const COUNTDOWN_THRESHOLD_S = 5 * 60
 
 const props = defineProps({
   stopId:      { type: String,  required: true },
@@ -146,7 +147,7 @@ function liveTime(line, rawTime, idx) {
   if (minutes == null) return rawTime
   const remaining = minutes * 60 - Math.floor((now.value - line.fetchedAt) / 1000)
   if (remaining <= 0) return 'In arrivo'
-  if (remaining > 300) return rawTime
+  if (remaining > COUNTDOWN_THRESHOLD_S) return rawTime
   if (remaining < 60) return `${remaining}s`
   const m = Math.floor(remaining / 60)
   const s = remaining % 60

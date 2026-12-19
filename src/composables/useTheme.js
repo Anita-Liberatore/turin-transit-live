@@ -1,25 +1,26 @@
 import { ref } from 'vue'
 
 const STORAGE_KEY = 'gtt_theme'
+const THEMES = ['light', 'dark']
 
 function getInitial() {
   const saved = localStorage.getItem(STORAGE_KEY)
-  if (saved) return saved
+  if (THEMES.includes(saved)) return saved
   return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
 }
 
-const theme = ref('light')
+const theme = ref(getInitial())
 
-function apply(t) {
-  document.documentElement.setAttribute('data-theme', t)
-  theme.value = t
-  localStorage.setItem(STORAGE_KEY, t)
+function applyToDocument() {
+  document.documentElement.setAttribute('data-theme', theme.value)
+}
+
+function toggleTheme() {
+  theme.value = theme.value === 'dark' ? 'light' : 'dark'
+  localStorage.setItem(STORAGE_KEY, theme.value)
+  applyToDocument()
 }
 
 export function useTheme() {
-  return {
-    theme,
-    toggleTheme: () => apply(theme.value === 'dark' ? 'light' : 'dark'),
-    initTheme:   () => apply(getInitial()),
-  }
+  return { theme, toggleTheme, initTheme: applyToDocument }
 }

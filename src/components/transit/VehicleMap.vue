@@ -30,7 +30,7 @@
         <span class="vm-status__dot"></span>
         Linea {{ activeFilter }} · {{ filteredVehicles.length }} mezzi
       </div>
-      <div class="vehicle-map__route-status">
+      <div class="vehicle-map__route-status" aria-live="polite">
         <span v-if="lineLoading">Caricamento linea {{ activeFilter }}...</span>
         <span v-else-if="routeError" class="vehicle-map__route-error">Errore percorso: {{ routeError }}</span>
         <span v-else-if="geoError" class="vehicle-map__route-error">{{ geoError }}</span>
@@ -44,9 +44,9 @@
 
       <!-- Overlay di connessione iniziale -->
       <Transition name="fade-overlay">
-        <div v-if="connecting || lineLoading" class="vm-overlay">
+        <div v-if="connecting || lineLoading" class="vm-overlay" role="status">
           <div class="vm-overlay__box">
-            <div class="vm-big-spinner"></div>
+            <div class="vm-big-spinner" aria-hidden="true"></div>
             <p class="vm-overlay__msg">{{ lineLoading ? `Caricamento linea ${activeFilter}...` : 'Connessione in corso...' }}</p>
           </div>
         </div>
@@ -54,9 +54,9 @@
 
       <!-- Overlay errore -->
       <Transition name="fade-overlay">
-        <div v-if="error && !connected" class="vm-overlay vm-overlay--error">
+        <div v-if="error && !connected" class="vm-overlay vm-overlay--error" role="alert">
           <div class="vm-overlay__box">
-            <div class="vm-overlay__icon">⚠️</div>
+            <div class="vm-overlay__icon" aria-hidden="true">⚠️</div>
             <p>{{ error }}</p>
             <BaseButton @click="connect()" variant="secondary">Riprova</BaseButton>
           </div>
@@ -67,7 +67,7 @@
       <Transition name="fade-overlay">
         <div v-if="!activeFilter" class="vm-overlay vm-overlay--hint">
           <div class="vm-overlay__box">
-            <div class="vm-overlay__icon">🚌</div>
+            <div class="vm-overlay__icon" aria-hidden="true">🚌</div>
             <p class="vm-overlay__msg">Cerca una linea GTT</p>
           </div>
         </div>
@@ -99,7 +99,7 @@ import VehicleCard from '@/components/transit/VehicleCard.vue'
 import AppIcon from '@/components/ui/AppIcon.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
 import { lineColor } from '@/utils/lineColors'
-import { escapeHtml } from '@/utils/formatText'
+import { makeBusIcon, makeVehiclePopup, makeLocationIcon } from '@/utils/mapIcons'
 import { useMqttVehicles } from '@/composables/useMqttVehicles'
 import { useLineRoutes } from '@/composables/useLineRoutes'
 import { useGeolocation } from '@/composables/useGeolocation'
@@ -185,8 +185,7 @@ function finishLineLoading() {
 }
 
 function reloadActiveLine() {
-  selectedVehicleId.value = ''
-  selectedVehicleSnapshot.value = null
+  clearSelection()
   clearRouteShapes()
   clearRoutes()
   renderMarkers()
@@ -266,38 +265,9 @@ function goToStop(id) {
   })
 }
 
-function makeBusIcon(vehicle) {
-  const heading    = vehicle.heading || 0
-  const faded      = !!(activeFilter.value && vehicle.line !== activeFilter.value)
-  const color      = faded ? '#6b7280' : lineColor(vehicle.line)
-  const opacity    = faded ? 0.4 : 1
-  const counterRot = -heading
-
-  return L.divIcon({
-    className: '',
-    html: `
-      <div class="bus-icon" style="opacity:${opacity};transform:rotate(${heading}deg)">
-        <svg class="bus-icon__arrow" viewBox="0 0 24 10" xmlns="http://www.w3.org/2000/svg">
-          <polygon points="12,0 24,10 0,10" fill="${color}"/>
-        </svg>
-        <div class="bus-icon__body" style="background:${color}">
-          <span class="bus-icon__num" style="transform:rotate(${counterRot}deg)">${escapeHtml(vehicle.line)}</span>
-        </div>
-      </div>`,
-    iconSize: [40, 48],
-    iconAnchor: [20, 29],
-    popupAnchor: [0, -32]
-  })
-}
-
-function makeVehiclePopup(vehicle) {
-  const line     = escapeHtml(vehicle.line)
-  const nextStop = vehicle.nextStop ? escapeHtml(vehicle.nextStop) : null
-  return `<div style="font-size:0.96rem;line-height:1.4">
-    <strong>Linea ${line}</strong><br>
-    Prossima fermata: <strong>${nextStop ?? 'non disponibile'}</strong><br>
-    Clicca sul marker per i dettagli.
-  </div>`
+function clearSelection() {
+  selectedVehicleId.value = ''
+  selectedVehicleSnapshot.value = null
 }
 
 function renderMarkers() {
@@ -309,10 +279,7 @@ function renderMarkers() {
     if (!currentIds.has(id)) {
       markers[id]?.remove()
       delete markers[id]
-      if (selectedVehicleId.value === id) {
-        selectedVehicleId.value = ''
-        selectedVehicleSnapshot.value = null
-      }
+      if (selectedVehicleId.value === id) clearSelection()
     }
   })
 
@@ -386,8 +353,6 @@ function fitAll() {
 watch(updateTick, renderMarkers, { flush: 'post' })
 watch(activeFilter, () => {
   fittedOnce = false
-  selectedVehicleId.value = ''
-  selectedVehicleSnapshot.value = null
   reloadActiveLine()
 })
 watch(selectedVehicleId, id => {
@@ -398,15 +363,6 @@ watch(routeVariants, finishLineLoading)
 watch(lineReady, finishLineLoading)
 
 // ——— Geolocation ———
-function makeLocationIcon() {
-  return L.divIcon({
-    className: '',
-    html: '<div class="location-dot"><div class="location-dot__pulse"></div><div class="location-dot__core"></div></div>',
-    iconSize:   [20, 20],
-    iconAnchor: [10, 10],
-  })
-}
-
 watch(geoCoords, pos => {
   if (!map || !pos) return
   const latlng = [pos.lat, pos.lng]

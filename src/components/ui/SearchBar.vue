@@ -7,6 +7,7 @@
       class="search-bar__field"
       :value="modelValue"
       :placeholder="placeholder"
+      :aria-label="placeholder"
       v-bind="inputAttrs"
       @input="$emit('update:modelValue', $event.target.value)"
       @keyup.enter="$emit('search')"
@@ -22,6 +23,7 @@
     </button>
     <button
       class="search-bar__btn"
+      type="button"
       :disabled="!modelValue?.trim() || disabled"
       :aria-label="buttonLabel"
       @click="$emit('search')"
