@@ -1,14 +1,24 @@
 import { formatDirection } from '@/utils/formatText'
 
 const GTT_ORIGIN = 'https://www.gtt.to.it'
-const BASE_URL   = '/gtt-proxy/cms/index.php'
-const ARRIVI_URL = '/gtt-proxy/cms/percorari/arrivi'
-const URBANO_URL = '/gtt-proxy/cms/percorari/urbano'
+const PROXY      = import.meta.env.VITE_GTT_PROXY ?? '/gtt-proxy'
+const BASE_URL   = `${PROXY}/cms/index.php`
+const ARRIVI_URL = `${PROXY}/cms/percorari/arrivi`
+const URBANO_URL = `${PROXY}/cms/percorari/urbano`
+const REQUEST_TIMEOUT_MS = 10_000
+
+async function request(url) {
+  try {
+    return await fetch(url, { signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) })
+  } catch (e) {
+    throw e.name === 'TimeoutError' ? new Error('GTT non risponde, riprova tra poco') : e
+  }
+}
 
 const urbanoUrl = params => `${URBANO_URL}?${new URLSearchParams({ bacino: 'U', Regol: 'GE', ...params })}`
 
 export async function fetchStopInfo(stopId) {
-  const res = await fetch(`${ARRIVI_URL}?palina=${encodeURIComponent(stopId)}&view=palina`)
+  const res = await request(`${ARRIVI_URL}?palina=${encodeURIComponent(stopId)}&view=palina`)
   if (!res.ok) return null
   const html = await res.text()
 
@@ -27,7 +37,7 @@ export async function searchStopsByName(query) {
   if (!query) return []
 
   const url = `${BASE_URL}?option=com_gtt&view=palinejson&term=${encodeURIComponent(query)}`
-  const res = await fetch(url)
+  const res = await request(url)
   if (!res.ok) {
     throw new Error(`Ricerca fermata non disponibile (${res.status})`)
   }
@@ -41,7 +51,7 @@ function normalizeSearchPayload(payload) {
 }
 
 async function fetchPageText(url) {
-  const res = await fetch(url)
+  const res = await request(url)
   if (!res.ok) throw new Error(`Impossibile caricare i percorsi (${res.status})`)
   return await res.text()
 }
@@ -124,7 +134,7 @@ function normalizeStopSuggestion(item) {
 
 export async function fetchStopLines(stopId) {
   const url = `${BASE_URL}?option=com_gtt&task=palina.getTransitiOld&palina=${encodeURIComponent(stopId)}&realtime=true`
-  const res = await fetch(url)
+  const res = await request(url)
   if (!res.ok) throw new Error(`Fermata ${stopId} non disponibile (${res.status})`)
   const data = await res.json()
   if (!Array.isArray(data)) throw new Error('Risposta API non valida')
